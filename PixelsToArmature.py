@@ -1,24 +1,3 @@
-"""
-PixelsToArmature.py
-
-Stage 1: video -> YOLO-Pose -> 2D skeleton (x, y, confidence) per frame.
-
-Pick a video, track one person, save their joints for every frame.
-YOLO's joints are converted into armature joints (hips, spine, neck, head,
-arms, legs) that map straight onto Blender bones.
-
-Outputs (in "<video name>_2d_skeleton"):
-    armature_2d.npy    armature joints (frames, 17, 3)  <- use this for Blender
-    armature_2d.json   armature joints + bone list + video info
-    keypoints_2d.npy   raw YOLO joints (frames, 17, 3)
-    keypoints_2d.json  raw YOLO joints + video info
-    keypoints_2d.csv   raw YOLO joints as a table
-    annotated.mp4      video with armature drawn on
-
-Run:
-    python PixelsToArmature.py
-"""
-
 from __future__ import annotations
 
 import csv
@@ -498,6 +477,11 @@ def main() -> None:
     output_dir = video_path.with_name(f"{video_path.stem}_2d_skeleton")
     stats = extract_2d_skeleton(video_path, output_dir)
 
+    # Remember this output so the next stage can find it automatically
+    last_run = Path(__file__).resolve().parent / "last_run.json"
+    with open(last_run, "w", encoding="utf-8") as f:
+        json.dump({"video": str(video_path), "output_dir": str(output_dir)}, f, indent=1)
+
     print("\n\nDone.")
     print(f"  Frames processed      : {stats['frames_processed']}")
     print(f"  Performer detected in : {stats['frames_with_performer']} "
@@ -508,4 +492,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main()  # no sys.exit, so the editor stays open
